@@ -557,7 +557,7 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
 @keyframes sh-img{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 @keyframes sh-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes sh-pop{from{transform:scale(0)}to{transform:scale(1)}}
-@media (max-width:900px){.slide{grid-template-columns:minmax(0,1fr);min-height:0}.simg{min-height:0;aspect-ratio:16/10}.sinfo{padding:4px 6px 8px}.th{flex:0 0 auto}}
+@media (max-width:900px){.show{display:flex;flex-direction:column;gap:12px}.thumbs{order:-1;position:sticky;top:var(--hdr,64px);z-index:5;background:var(--linen);margin:0 -20px;padding:8px 20px 10px;gap:8px}.slide{grid-template-columns:minmax(0,1fr);min-height:0;gap:16px;border-radius:22px;padding:12px}.simg{min-height:0;border-radius:16px}.simg img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.sinfo{padding:2px 6px 8px}.sinfo h3{font-size:32px}.th{flex:0 0 auto;padding:5px 14px 5px 5px;font-size:13px;gap:8px}.th img{width:36px;height:36px}}
 @media (max-width:560px){.badge{width:52px;height:52px;font-size:9px}.badges{top:10px;right:10px}.slide.bl .badges{left:10px}.sdesc{font-size:17px}}
 .pcta{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px;margin-top:34px}
 .pcta .note{margin:0}
@@ -690,7 +690,7 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
           </article>
           <article class="slide" id="sl-2" role="tabpanel" aria-labelledby="th-2" style="--tint:#F2E7C9" data-off>
             <div class="pimg simg">
-              <img src="/img/catalogo/galletas.webp" alt="Galletas finas" width="1022" height="574" decoding="async" loading="lazy">
+              <img src="/img/catalogo/galletas.webp" alt="Galletas finas" width="1022" height="574" decoding="async">
               <div class="badges"><span class="badge b-gf" data-i18n="b_gf">Sin<br>gluten</span><span class="badge b-lf" data-i18n="b_lf">Sin<br>lactosa</span></div>
             </div>
             <div class="sinfo">
@@ -705,7 +705,7 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
           </article>
           <article class="slide" id="sl-3" role="tabpanel" aria-labelledby="th-3" style="--tint:#E2D6CC" data-off>
             <div class="pimg simg">
-              <img src="/img/catalogo/alfajor.webp" alt="Alfajor 70% cacao" width="1022" height="574" decoding="async" loading="lazy">
+              <img src="/img/catalogo/alfajor.webp" alt="Alfajor 70% cacao" width="1022" height="574" decoding="async">
               <div class="badges"><span class="badge b-gf" data-i18n="b_gf">Sin<br>gluten</span><span class="badge b-cac" data-i18n="b_cac">70%<br>cacao</span></div>
             </div>
             <div class="sinfo">
@@ -719,7 +719,7 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
           </article>
           <article class="slide bl" id="sl-4" role="tabpanel" aria-labelledby="th-4" style="--tint:#F0DAD3" data-off>
             <div class="pimg simg">
-              <img src="/img/catalogo/pan-de-pascua.webp" alt="Pascualito sin gluten" width="1022" height="574" decoding="async" loading="lazy">
+              <img src="/img/catalogo/pan-de-pascua.webp" alt="Pascualito sin gluten" width="1022" height="574" decoding="async">
               <div class="badges"><span class="badge b-gf" data-i18n="b_gf">Sin<br>gluten</span><span class="badge b-lf" data-i18n="b_lf">Sin<br>lactosa</span><span class="badge b-ltd" data-i18n="b_ltd">Edición<br>limitada</span></div>
             </div>
             <div class="sinfo">
@@ -1139,6 +1139,7 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
   var tabs=[].slice.call(document.querySelectorAll('.thumbs .th'));
   if(!tabs.length) return;
   document.documentElement.classList.add('js-show');
+  var hd=document.querySelector('header'); if(hd) document.documentElement.style.setProperty('--hdr',hd.offsetHeight+'px');
   var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pick(t,focus){
     tabs.forEach(function(b){
@@ -1148,7 +1149,13 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
       else p.setAttribute('data-off','');
     });
     if(focus)t.focus();
-    t.scrollIntoView({block:'nearest',inline:'nearest',behavior:still?'auto':'smooth'});
+    var bar=t.parentNode; bar.scrollTo({left:t.offsetLeft-bar.clientWidth/2+t.offsetWidth/2,behavior:still?'auto':'smooth'});
+    if(matchMedia('(max-width:900px)').matches){
+      var hdr=document.querySelector('header'), h=hdr?hdr.offsetHeight:0;
+      document.documentElement.style.setProperty('--hdr',h+'px');
+      var st=document.querySelector('.stage'), y=st.getBoundingClientRect().top+scrollY-h-bar.offsetHeight-14;
+      if(Math.abs(scrollY-y)>40) window.scrollTo({top:y,behavior:still?'auto':'smooth'});
+    }
   }
   tabs.forEach(function(b,i){
     b.addEventListener('click',function(){pick(b);});
