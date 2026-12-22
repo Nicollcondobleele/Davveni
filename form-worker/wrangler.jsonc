@@ -1,0 +1,16 @@
+{
+  // Formulario de contacto de davveni.cl: recibe el POST de /api/contacto y lo envía por
+  // correo con Cloudflare Email Routing. La web (Pages) sigue en ../public.
+  "name": "davveni-form",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  // Remitente (no es privado). MAIL_TO, los destinatarios separados por coma, es un secreto
+  // que vive solo en Cloudflare: npx wrangler secret put MAIL_TO. Cada destinatario tiene que
+  // estar verificado en Email Routing → Destination addresses.
+  "vars": { "MAIL_FROM": "formulario@davveni.cl" },
+  "keep_vars": true,
+  "routes": [{ "pattern": "davveni.cl/api/contacto", "zone_name": "davveni.cl" }],
+  "workers_dev": false,
+  "send_email": [{ "name": "MAIL" }],
+  "observability": { "enabled": true }
+}

@@ -1082,8 +1082,8 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
     try{ navigator.clipboard.writeText('hola@davveni.cl').then(done, function(){}); }catch(e){}
   });
 
-  // Direct submission via FormSubmit AJAX. FormSubmit requires initial email verification
-  // by the mailbox owner before delivering submissions. No email client is opened.
+  // Envío a /api/contacto (Worker davveni-form, carpeta form-worker/), que lo manda por
+  // correo con Cloudflare Email Routing. No se abre el cliente de correo.
   document.getElementById('contactForm').addEventListener('submit', async function(e){
     e.preventDefault();
     var f=e.currentTarget, msg=document.getElementById('formMsg'), ui=UI[current];
@@ -1097,18 +1097,18 @@ section,#productos,#camino,#nosotras,.producers,#preguntas,#contacto{padding:50p
     submit.disabled=true; submit.textContent=ui.sending;
     msg.textContent=ui.sending; msg.hidden=false;
     try{
-      var payload=new FormData();
-      payload.append('name',name);
-      payload.append('email',email);
-      payload.append('profile',profile.options[profile.selectedIndex].text);
-      payload.append('message',message);
-      payload.append('_subject',ui.subj[profile.value]+' - Davveni');
-      payload.append('_replyto',email);
-      var response=await fetch('https://formsubmit.co/ajax/hola@davveni.cl', {
-        method:'POST',body:payload,headers:{'Accept':'application/json'}
+      var response=await fetch('/api/contacto', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({
+          name:name, email:email,
+          profile:profile.options[profile.selectedIndex].text,
+          message:message,
+          subject:ui.subj[profile.value]+' - Davveni'
+        })
       });
       var result=await response.json();
-      if(!response.ok || result.success===false || result.success==='false') throw new Error('Submission failed');
+      if(!response.ok || !result.ok) throw new Error('Submission failed');
       msg.textContent=ui.ready; f.reset();
     }catch(err){
       msg.textContent=ui.error;
